@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.8.6
+    container_name: kafka
+    ports:
+      - "9092:9092"
+
+    environment:
+      KAFKA_KRAFT_MODE: 'true'
+
+      CLUSTER_ID: '1L6g7nGhU-eAKfL--X25wo'
+      KAFKA_NODE_ID: 1
+
+      KAFKA_PROCESS_ROLES: broker, controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+
+    volumes:
+      - kafka_kraft:/var/lib/kafka/data
+
+volumes:
+  kafka_kraft:
+
+
+# Kraft allows kafka to manage it's own metadata and to manage
+# cluster coordination internally
+# CLUSTER_ID - Kafka is designed to run as a cluster made up of multiple nodes.
+# The nodes are called Kafka brokers. Brokers store and manage the data
+# Organizing them into topics and partitions. Thee brokers handle requests from
+# the producer and the consumer reads the data from the brokers.
+#One of the brokers will have the Controller ROle. The boss. It manages the cluster's state
+#, tracks which broker is the leader, reassigns partitions in case of broker failures and
+#handles all the cluster administration tasks. Only one broker is an active controller.
+#For our case we will have one broker who will also be the controller.
+
+#KAFKA_PROCESS_ROLES: broker, controller - Tells Kafka that this node that we defined will
+#act both as a broker and a controller.
+
+#  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093 - Defines which brokers are controllers and
+#can vote on important cluster decisions. If we had more we would do
+#KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093, 2@kafka:9093
+
+# KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1 - Means there is one copy of the kafka metadata that keeps track
+#  of which messages each consumer has read. If cluster goes down, kafka knows which consumer has read. Setting it to 1,
+#  means there is no backup. Just 1 copy. In prod, set it to more than 1. By default if not set, it is 3. Since we
+#are running one node, we set it to 1
+
+#KAFKA_LISTENERS: Specifies the network interfaces and ports on which the broker listens for incoming
+#connections from clients and other brokers. Open 2 doors. 1 for regular data traffic. PLAINTEXT:://0.0.0.0:9092,
+#The second door is for controller communication. Where the brokers communicate with each other
+
+#KAFKA_ADVERTISED_LISTENERS: Defines the addresses that Kafka tells clients/brokers to connect to. Hey guys, this is
+#the address where you can talk to me
+
+#KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER: Allows the controllers to use their own special door for
+#                                 their communication
+
+#KAFKA_LOG_DIRS - Tells Kafka where to store the data files, broker logs and controller metadata on our computer's disk
+#We also want to persist the data locally on our computer. We need to configure volumes
