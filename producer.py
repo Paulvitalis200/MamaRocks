@@ -26,9 +26,9 @@ def delivery_report(err, msg):
 
 order = {
     "order_id": str(uuid.uuid4()),
-    "user": "pablo",
-    "item": "Mango Masai Burger",
-    "quantity": 1
+    "user": "Debbie",
+    "item": "TIA Burger",
+    "quantity": 3
 }
 
 # THis is a dictionary object. We need to convert it into kafka compatible format i.e bytes
